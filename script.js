@@ -13,9 +13,13 @@ const observerText = $("#observer-text");
 const nextButton = $("#next-button");
 const observerNext = $("#observer-next");
 const themeSong = $("#theme-song");
-$("#hrmnx-logo").addEventListener("load", (event) => {
-  event.currentTarget.style.visibility = "visible";
-});
+const hrmnxLogo = $("#hrmnx-logo");
+const shareButton = $("#share-button");
+fetch("./assets/hrmnx-entertainment-logo.webp.b64")
+  .then((response) => { if (!response.ok) throw new Error("Logo asset not found"); return response.text(); })
+  .then((encoded) => { hrmnxLogo.src = `data:image/webp;base64,${encoded.trim()}`; })
+  .catch((error) => console.warn("Hrmnx Entertainment logo could not load.", error));
+hrmnxLogo.addEventListener("load", () => { hrmnxLogo.style.visibility = "visible"; });
 const sceneFade = $("#scene-fade");
 
 const copy = {
@@ -306,25 +310,53 @@ function startCinematic() {
 }
 
 function onThemeEnded() {
-  // Deliberately cut directly to the second notes page as soon as the track ends.
+  // Fade the cinematic to black, then fade the notes page up from black.
   sceneStarted = false;
   cancelAnimationFrame(animationFrame);
   themeSong.pause();
-  cinematicScreen.hidden = true;
-  observerScreen.hidden = false;
-  observerNext.textContent = copy[language].next;
-  observerNext.disabled = true;
-  typeText(observerText, copy[language].observer, () => {
-    observerNext.disabled = false;
-  }, language === "ko" ? 62 : 38);
+  sceneFade.style.opacity = "1";
+  window.setTimeout(() => {
+    cinematicScreen.hidden = true;
+    observerScreen.hidden = false;
+    observerNext.textContent = copy[language].next;
+    observerNext.disabled = true;
+    typeText(observerText, copy[language].observer, () => {
+      observerNext.disabled = false;
+    }, language === "ko" ? 62 : 38);
+  }, 720);
 }
 
 observerNext.addEventListener("click", () => {
   if (observerNext.disabled) return;
   window.clearTimeout(typingTimer);
   observerScreen.hidden = true;
-  // A hard scene cut: the Hrmnx Entertainment mark is the only visible element.
+  // Cut directly to the logo, hold for five seconds, then reveal Share.
   logoScreen.hidden = false;
+  shareButton.hidden = true;
+  shareButton.classList.remove("visible");
+  hrmnxLogo.classList.remove("fade-out");
+  window.setTimeout(() => {
+    hrmnxLogo.classList.add("fade-out");
+    window.setTimeout(() => {
+      shareButton.hidden = false;
+      requestAnimationFrame(() => shareButton.classList.add("visible"));
+    }, 1200);
+  }, 5000);
+});
+
+shareButton.addEventListener("click", async () => {
+  const shareData = { title: "PYRE", text: "Discover PYRE.", url: window.location.href };
+  try {
+    if (navigator.share) await navigator.share(shareData);
+    else if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(window.location.href);
+      shareButton.textContent = "COPIED";
+    } else {
+      window.prompt("Copy this link to share:", window.location.href);
+    }
+  } catch (error) {
+    if (error?.name !== "AbortError") console.warn("Share action was not completed.", error);
+  }
 });
 
 window.addEventListener("pagehide", () => {
