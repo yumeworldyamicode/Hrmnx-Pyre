@@ -74,6 +74,7 @@ function startAmbientNoise() {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   if (!AudioContextClass) return;
   audioContext = new AudioContextClass();
+  audioContext.resume().catch(() => {});
   const bufferSize = audioContext.sampleRate * 2;
   const buffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
   const channel = buffer.getChannelData(0);
