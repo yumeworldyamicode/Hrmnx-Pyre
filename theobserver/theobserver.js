@@ -6,6 +6,7 @@ const canvas = document.querySelector("#observer-canvas");
 const audio = document.querySelector("#observer-song");
 const blackout = document.querySelector("#blackout");
 const playButton = document.querySelector("#play-button");
+const eyeArtwork = document.querySelector("#observer-eye");
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x020306);
@@ -62,27 +63,7 @@ prism.add(new THREE.LineSegments(new THREE.EdgesGeometry(prismGeometry, 14),
 prism.position.set(0, -0.493333, 0);
 scene.add(prism);
 
-// Use the supplied Eye of Providence artwork as a still image on the prism's front face.
-const eyeGroup = new THREE.Group();
-eyeGroup.position.set(0, 0.02, depth / 2 + 0.025);
-const eyeTexture = new THREE.TextureLoader();
-eyeTexture.setCrossOrigin("anonymous");
-eyeTexture.load(
-  "https://i.pinimg.com/originals/c4/2a/cf/c42acf65b7b54f33cefabc0091a7db0d.png",
-  (texture) => {
-    texture.colorSpace = THREE.SRGBColorSpace;
-    const eyeArtwork = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.02, 1.02),
-      new THREE.MeshBasicMaterial({ map: texture, transparent: true, side: THREE.DoubleSide, depthWrite: false })
-    );
-    eyeArtwork.position.z = 0.01;
-    eyeGroup.add(eyeArtwork);
-  },
-  undefined,
-  (error) => console.error("The Observer eye artwork could not be loaded.", error)
-);
-scene.add(eyeGroup);
-
+// The supplied eye artwork is rendered as a transparent page overlay to avoid WebGL cross-origin texture restrictions.
 // Reflective water plane with soft, continuously travelling circular ripples.
 const water = new Reflector(new THREE.PlaneGeometry(180, 180), {
   clipBias: 0.003,
@@ -138,6 +119,7 @@ function animate(now) {
   camera.position.copy(startCamera);
   camera.position.z += pullbackDistance * pullback;
   camera.lookAt(lookTarget);
+  eyeArtwork.style.transform = `translate(-50%, -50%) scale(${1 - pullback * 0.48})`;
 
   ripples.forEach((ring) => {
     const phase = ((elapsed * 0.12 + ring.userData.phase) % 1);
@@ -171,6 +153,7 @@ audio.addEventListener("ended", async () => {
   await new Promise((resolve) => window.setTimeout(resolve, 220));
   camera.position.copy(startCamera);
   camera.lookAt(lookTarget);
+  eyeArtwork.style.transform = "translate(-50%, -50%) scale(1)";
   ripples.forEach((ring, i) => { ring.scale.setScalar(0.75); ring.material.opacity = 0.15; });
   audio.currentTime = 0;
   try { await audio.play(); } catch (error) { console.warn("The Observer soundtrack could not restart.", error); }
