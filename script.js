@@ -13,6 +13,9 @@ const observerText = $("#observer-text");
 const nextButton = $("#next-button");
 const observerNext = $("#observer-next");
 const themeSong = $("#theme-song");
+$("#hrmnx-logo").addEventListener("load", (event) => {
+  event.currentTarget.style.visibility = "visible";
+});
 const sceneFade = $("#scene-fade");
 
 const copy = {
@@ -252,14 +255,7 @@ function updateShot(elapsed) {
   const local = elapsed % shotDuration;
   const shot = shots[shotIndex];
 
-  if (shotIndex !== activeShot) {
-    activeShot = shotIndex;
-    sceneFade.style.transition = "none";
-    sceneFade.style.opacity = "1";
-    void sceneFade.offsetWidth;
-    sceneFade.style.transition = "opacity 600ms ease";
-    sceneFade.style.opacity = "0";
-  }
+  if (shotIndex !== activeShot) activeShot = shotIndex;
 
   const driftAmount = smooth(local / shotDuration);
   cameraPosition.copy(shot.position).addScaledVector(shot.drift, driftAmount);
@@ -269,8 +265,9 @@ function updateShot(elapsed) {
   camera.lookAt(cameraTarget);
   camera.updateProjectionMatrix();
 
-  const fadeOut = THREE.MathUtils.clamp((local - fadeOutStarts) / fadeDuration, 0, 1);
-  sceneFade.style.opacity = String(fadeOut);
+  const fadeIn = 1 - smooth(THREE.MathUtils.clamp(local / 0.58, 0, 1));
+  const fadeOut = smooth(THREE.MathUtils.clamp((local - fadeOutStarts) / fadeDuration, 0, 1));
+  sceneFade.style.opacity = String(Math.max(fadeIn, fadeOut));
 }
 
 function resize() {
