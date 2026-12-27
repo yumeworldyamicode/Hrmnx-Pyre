@@ -4,7 +4,6 @@ import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.170.0/exam
 
 const canvas = document.querySelector("#observer-canvas");
 const audio = document.querySelector("#observer-song");
-const startButton = document.querySelector("#start-audio");
 const blackout = document.querySelector("#blackout");
 
 const scene = new THREE.Scene();
@@ -62,52 +61,25 @@ prism.add(new THREE.LineSegments(new THREE.EdgesGeometry(prismGeometry, 14),
 prism.position.set(0, -0.493333, 0);
 scene.add(prism);
 
-// An understated Eye of Providence motif, set within the prism's front face.
+// Use the supplied Eye of Providence artwork as a still image on the prism's front face.
 const eyeGroup = new THREE.Group();
-eyeGroup.position.set(0, 0.02, depth / 2 + 0.018);
-const trianglePoints = [
-  new THREE.Vector3(0, 0.77, 0),
-  new THREE.Vector3(-0.67, -0.38, 0),
-  new THREE.Vector3(0.67, -0.38, 0)
-];
-const triangleOutline = new THREE.BufferGeometry().setFromPoints([...trianglePoints, trianglePoints[0]]);
-eyeGroup.add(new THREE.Line(triangleOutline, new THREE.LineBasicMaterial({ color: 0xe6e1d7, transparent: true, opacity: 0.82 })));
-
-const eyeShape = new THREE.Shape();
-eyeShape.moveTo(-0.43, 0);
-eyeShape.quadraticCurveTo(-0.19, 0.28, 0, 0.28);
-eyeShape.quadraticCurveTo(0.19, 0.28, 0.43, 0);
-eyeShape.quadraticCurveTo(0.18, -0.28, 0, -0.28);
-eyeShape.quadraticCurveTo(-0.2, -0.28, -0.43, 0);
-const eyeMesh = new THREE.Mesh(new THREE.ShapeGeometry(eyeShape, 32),
-  new THREE.MeshBasicMaterial({ color: 0xece9e2, side: THREE.DoubleSide }));
-eyeMesh.position.z = 0.012;
-eyeGroup.add(eyeMesh);
-
-const iris = new THREE.Mesh(new THREE.CircleGeometry(0.145, 48),
-  new THREE.MeshBasicMaterial({ color: 0x9a744e }));
-iris.position.z = 0.022;
-eyeGroup.add(iris);
-const pupil = new THREE.Mesh(new THREE.CircleGeometry(0.067, 40),
-  new THREE.MeshBasicMaterial({ color: 0x08090c }));
-pupil.position.z = 0.03;
-eyeGroup.add(pupil);
-const glint = new THREE.Mesh(new THREE.CircleGeometry(0.022, 24),
-  new THREE.MeshBasicMaterial({ color: 0xffffff }));
-glint.position.set(-0.035, 0.045, 0.04);
-eyeGroup.add(glint);
-const lid = new THREE.Mesh(new THREE.PlaneGeometry(0.94, 0.58),
-  new THREE.MeshBasicMaterial({ color: 0x11151c, transparent: true, opacity: 0, depthWrite: false }));
-lid.position.z = 0.055;
-eyeGroup.add(lid);
-const upperLid = new THREE.Mesh(new THREE.PlaneGeometry(0.94, 0.02),
-  new THREE.MeshBasicMaterial({ color: 0xece9e2 }));
-upperLid.position.set(0, 0.29, 0.06);
-eyeGroup.add(upperLid);
-const lowerLid = new THREE.Mesh(new THREE.PlaneGeometry(0.94, 0.02),
-  new THREE.MeshBasicMaterial({ color: 0xece9e2 }));
-lowerLid.position.set(0, -0.29, 0.06);
-eyeGroup.add(lowerLid);
+eyeGroup.position.set(0, 0.02, depth / 2 + 0.025);
+const eyeTexture = new THREE.TextureLoader();
+eyeTexture.setCrossOrigin("anonymous");
+eyeTexture.load(
+  "https://i.pinimg.com/originals/c4/2a/cf/c42acf65b7b54f33cefabc0091a7db0d.png",
+  (texture) => {
+    texture.colorSpace = THREE.SRGBColorSpace;
+    const eyeArtwork = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.02, 1.02),
+      new THREE.MeshBasicMaterial({ map: texture, transparent: true, side: THREE.DoubleSide, depthWrite: false })
+    );
+    eyeArtwork.position.z = 0.01;
+    eyeGroup.add(eyeArtwork);
+  },
+  undefined,
+  (error) => console.error("The Observer eye artwork could not be loaded.", error)
+);
 scene.add(eyeGroup);
 
 // Reflective water plane with soft, continuously travelling circular ripples.
@@ -166,13 +138,6 @@ function animate(now) {
   camera.position.z += pullbackDistance * pullback;
   camera.lookAt(lookTarget);
 
-  // One gentle blink every five seconds; the prism and camera remain still otherwise.
-  const blinkCycle = elapsed % 5;
-  const blink = blinkCycle > 4.78 ? Math.sin(Math.PI * (blinkCycle - 4.78) / 0.22) : 0;
-  eyeGroup.scale.y = Math.max(0.035, 1 - blink * 0.965);
-  eyeMesh.material.opacity = 1;
-  lid.material.opacity = blink * 0.96;
-
   ripples.forEach((ring) => {
     const phase = ((elapsed * 0.12 + ring.userData.phase) % 1);
     const scale = 0.75 + phase * 3.8;
@@ -183,28 +148,15 @@ function animate(now) {
   renderer.render(scene, camera);
 }
 
-async function beginExperience() {
+function beginExperience() {
   if (started) return;
   started = true;
-  startButton.classList.add("dismissed");
-  startButton.disabled = true;
-  try {
-    audio.currentTime = 0;
-    await audio.play();
-  } catch (error) {
-    started = false;
-    startButton.classList.remove("dismissed");
-    startButton.disabled = false;
-    console.warn("The Observer soundtrack could not start.", error);
-    return;
-  }
   startTime = performance.now();
+  audio.currentTime = 0;
+  // Browsers may restrict sound autoplay; keep the visual experience running regardless.
+  audio.play().catch((error) => console.warn("The Observer soundtrack autoplay was blocked by the browser.", error));
   raf = requestAnimationFrame(animate);
 }
-startButton.addEventListener("click", beginExperience);
-window.addEventListener("keydown", (event) => {
-  if (!started && (event.key === "Enter" || event.key === " ")) beginExperience();
-});
 
 audio.addEventListener("ended", async () => {
   if (restarting) return;
@@ -215,7 +167,6 @@ audio.addEventListener("ended", async () => {
   await new Promise((resolve) => window.setTimeout(resolve, 220));
   camera.position.copy(startCamera);
   camera.lookAt(lookTarget);
-  eyeGroup.scale.y = 1;
   ripples.forEach((ring, i) => { ring.scale.setScalar(0.75); ring.material.opacity = 0.15; });
   audio.currentTime = 0;
   try { await audio.play(); } catch (error) { console.warn("The Observer soundtrack could not restart.", error); }
@@ -226,5 +177,5 @@ audio.addEventListener("ended", async () => {
   restarting = false;
 });
 
-// Attempt autoplay first; if the browser blocks it, the ENTER control remains available.
+// Start the visual animation and attempt soundtrack autoplay immediately on page load.
 beginExperience();
