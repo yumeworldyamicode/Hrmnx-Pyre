@@ -6,6 +6,8 @@ const canvas = document.querySelector("#observer-canvas");
 const audio = document.querySelector("#observer-song");
 const blackout = document.querySelector("#blackout");
 const playButton = document.querySelector("#play-button");
+const observerWorld = document.querySelector("#observer-world");
+const eyeReflection = document.querySelector("#observer-eye-reflection");
 const eyeArtwork = document.querySelector("#observer-eye");
 
 const scene = new THREE.Scene();
@@ -120,6 +122,7 @@ function animate(now) {
   camera.position.z += pullbackDistance * pullback;
   camera.lookAt(lookTarget);
   eyeArtwork.style.transform = `translate(-50%, -50%) scale(${1 - pullback * 0.48})`;
+  eyeReflection.style.transform = `translate(-50%, 0) scaleY(-1) scale(${1 - pullback * 0.48})`;
 
   ripples.forEach((ring) => {
     const phase = ((elapsed * 0.12 + ring.userData.phase) % 1);
@@ -134,6 +137,7 @@ function animate(now) {
 async function beginExperience() {
   if (started) return;
   started = true;
+  observerWorld.classList.add("experience-started");
   playButton.disabled = true;
   startTime = performance.now();
   audio.currentTime = 0;
@@ -154,6 +158,7 @@ audio.addEventListener("ended", async () => {
   camera.position.copy(startCamera);
   camera.lookAt(lookTarget);
   eyeArtwork.style.transform = "translate(-50%, -50%) scale(1)";
+  eyeReflection.style.transform = "translate(-50%, 0) scaleY(-1) scale(1)";
   ripples.forEach((ring, i) => { ring.scale.setScalar(0.75); ring.material.opacity = 0.15; });
   audio.currentTime = 0;
   try { await audio.play(); } catch (error) { console.warn("The Observer soundtrack could not restart.", error); }

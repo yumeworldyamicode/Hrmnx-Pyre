@@ -36,19 +36,38 @@ body { -webkit-font-smoothing: antialiased; }
 .play-button.is-playing { opacity: 0; pointer-events: none; }
 .play-button:disabled { cursor: default; }
 
-.observer-eye {
+.observer-eye,
+.observer-eye-reflection {
   position: absolute;
-  z-index: 1;
   left: 50%;
-  top: 43%;
   width: min(17vw, 190px);
   max-height: 23vh;
   object-fit: contain;
-  transform: translate(-50%, -50%);
   pointer-events: none;
   user-select: none;
-  filter: drop-shadow(0 0 8px rgba(220, 232, 255, .16));
+  opacity: 0;
+  transition: opacity 1.1s ease;
 }
+.observer-eye {
+  z-index: 1;
+  top: 49%;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0 9px rgba(220, 232, 255, .2));
+}
+.observer-eye-reflection {
+  z-index: 1;
+  top: calc(49% + min(5.5vw, 61px));
+  transform: translate(-50%, 0) scaleY(-1);
+  transform-origin: center top;
+  opacity: 0;
+  filter: blur(1.2px);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.32), transparent 78%);
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,.32), transparent 78%);
+}
+.observer-world.experience-started .observer-eye,
+.observer-world.experience-started .observer-eye-reflection { opacity: 1; }
 @media (max-width: 700px) {
-  .observer-eye { width: min(29vw, 150px); top: 43%; }
+  .observer-eye, .observer-eye-reflection { width: min(29vw, 150px); }
+  .observer-eye { top: 49%; }
+  .observer-eye-reflection { top: calc(49% + 8.5vw); }
 }
