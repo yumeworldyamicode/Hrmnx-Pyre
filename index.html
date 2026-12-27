@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="PYRE — a mystery begins with what is missing.">
+  <title>PYRE — CASE 001</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main id="stage">
+    <section class="language-screen" id="language-screen" aria-label="Language selection">
+      <div class="case-stamp">H R M N X   /   INVESTIGATION ARCHIVE</div>
+      <p class="eyebrow" id="language-eyebrow">A NEW CASE HAS BEEN OPENED</p>
+      <h1 id="language-title">SELECT LANGUAGE</h1>
+      <div class="language-options">
+        <button class="language-button" type="button" data-language="ko" lang="ko">한국어</button>
+        <button class="language-button" type="button" data-language="en">ENGLISH</button>
+      </div>
+      <p class="file-number">CASE NO. 001 <span>—</span> PYRE</p>
+    </section>
+
+    <section class="dialogue-screen" id="dialogue-screen" hidden aria-live="polite">
+      <div class="case-header">
+        <span id="case-label">CASE FILE 001</span>
+        <span class="case-status" id="case-status">OPEN</span>
+      </div>
+      <div class="dialogue-frame">
+        <p class="speaker" id="speaker">DETECTIVE'S NOTES</p>
+        <p class="dialogue-text" id="dialogue-text"></p>
+        <span class="typing-caret" aria-hidden="true"></span>
+      </div>
+      <div class="dialogue-footer">
+        <span id="page-counter">01 / 05</span>
+        <button class="next-button" id="next-button" type="button" disabled>NEXT</button>
+      </div>
+    </section>
+
+    <section class="cinematic-screen" id="cinematic-screen" hidden aria-label="PYRE cinematic">
+      <canvas id="prism-scene"></canvas>
+      <div class="scene-caption" id="scene-caption">
+        <span>CASE NO. 001</span>
+        <span>THE OBJECT WAS NEVER FOUND.</span>
+      </div>
+      <div class="scene-progress" aria-hidden="true"><span id="scene-progress-fill"></span></div>
+    </section>
+
+    <audio id="theme-song" src="./assets/audio/pyre-theme.mp3" preload="auto"></audio>
+  </main>
+  <script type="module" src="./script.js"></script>
+</body>
+</html>
