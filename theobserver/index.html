@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>The Observer</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./theobserver.css">
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <main class="observer-world">
+    <canvas id="observer-canvas" aria-label="A glass prism containing a blinking eye above rippling water"></canvas>
+    <div class="blackout" id="blackout" aria-hidden="true"></div>
+    <audio id="observer-song" src="../assets/audio/pyre-theme.mp3" preload="auto" loop="false"></audio>
+    <button class="start-audio" id="start-audio" type="button" aria-label="Start the experience">ENTER</button>
+  </main>
+  <script type="module" src="./theobserver.js"></script>
+</body>
+</html>
