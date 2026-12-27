@@ -155,11 +155,11 @@ async function beginExperience() {
   playButton.disabled = true;
   startTime = performance.now();
   audio.currentTime = 0;
-  // Start the soundtrack from this user gesture and launch the render loop together.
+  // Launch visuals immediately; audio starts from the same user gesture.
+  raf = requestAnimationFrame(animate);
+  playButton.classList.add("is-playing");
   try { await audio.play(); }
   catch (error) { console.warn("The Observer soundtrack could not start.", error); }
-  playButton.classList.add("is-playing");
-  raf = requestAnimationFrame(animate);
 }
 
 audio.addEventListener("ended", async () => {
