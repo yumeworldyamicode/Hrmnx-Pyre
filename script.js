@@ -244,8 +244,9 @@ const shots = [
 }));
 
 const shotDuration = 3;
-const fadeOutStarts = 2.35;
-const fadeDuration = 0.65;
+const fadeOutStarts = 2.2;
+const fadeDuration = 0.55;
+const fadeInDuration = 0.65;
 const cameraTarget = new THREE.Vector3();
 const cameraPosition = new THREE.Vector3();
 const clock = new THREE.Clock();
@@ -269,9 +270,15 @@ function updateShot(elapsed) {
   camera.lookAt(cameraTarget);
   camera.updateProjectionMatrix();
 
-  const fadeIn = 1 - smooth(THREE.MathUtils.clamp(local / 0.58, 0, 1));
-  const fadeOut = smooth(THREE.MathUtils.clamp((local - fadeOutStarts) / fadeDuration, 0, 1));
-  sceneFade.style.opacity = String(Math.max(fadeIn, fadeOut));
+  // Hold a fully opaque black frame through every camera cut. The next shot
+  // only becomes visible once its own fade-in has begun.
+  let overlayOpacity = 0;
+  if (local < fadeInDuration) {
+    overlayOpacity = 1 - smooth(local / fadeInDuration);
+  } else if (local >= fadeOutStarts) {
+    overlayOpacity = smooth((local - fadeOutStarts) / fadeDuration);
+  }
+  sceneFade.style.opacity = String(overlayOpacity);
 }
 
 function resize() {
