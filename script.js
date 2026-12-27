@@ -17,7 +17,7 @@ const hrmnxLogo = $("#hrmnx-logo");
 const shareButton = $("#share-button");
 fetch("./assets/hrmnx-entertainment-logo.webp.b64")
   .then((response) => { if (!response.ok) throw new Error("Logo asset not found"); return response.text(); })
-  .then((encoded) => { hrmnxLogo.src = `data:image/webp;base64,${encoded.trim()}`; })
+  .then((encoded) => { hrmnxLogo.src = `data:image/png;base64,${encoded.trim()}`; })
   .catch((error) => console.warn("Hrmnx Entertainment logo could not load.", error));
 hrmnxLogo.addEventListener("load", () => { hrmnxLogo.style.visibility = "visible"; });
 const sceneFade = $("#scene-fade");
