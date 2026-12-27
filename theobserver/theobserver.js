@@ -168,7 +168,7 @@ function animate(now) {
 
   // One gentle blink every five seconds; the prism and camera remain still otherwise.
   const blinkCycle = elapsed % 5;
-  const blink = blinkCycle < 0.22 ? Math.sin(Math.PI * blinkCycle / 0.22) : 0;
+  const blink = blinkCycle > 4.78 ? Math.sin(Math.PI * (blinkCycle - 4.78) / 0.22) : 0;
   eyeGroup.scale.y = Math.max(0.035, 1 - blink * 0.965);
   eyeMesh.material.opacity = 1;
   lid.material.opacity = blink * 0.96;
@@ -225,3 +225,6 @@ audio.addEventListener("ended", async () => {
   raf = requestAnimationFrame(animate);
   restarting = false;
 });
+
+// Attempt autoplay first; if the browser blocks it, the ENTER control remains available.
+beginExperience();
