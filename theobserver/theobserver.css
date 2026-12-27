@@ -35,3 +35,20 @@ body { -webkit-font-smoothing: antialiased; }
 }
 .play-button.is-playing { opacity: 0; pointer-events: none; }
 .play-button:disabled { cursor: default; }
+
+.observer-eye {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 43%;
+  width: min(17vw, 190px);
+  max-height: 23vh;
+  object-fit: contain;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 0 8px rgba(220, 232, 255, .16));
+}
+@media (max-width: 700px) {
+  .observer-eye { width: min(29vw, 150px); top: 43%; }
+}
