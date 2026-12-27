@@ -5,6 +5,7 @@ import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.170.0/exam
 const canvas = document.querySelector("#observer-canvas");
 const audio = document.querySelector("#observer-song");
 const blackout = document.querySelector("#blackout");
+const playButton = document.querySelector("#play-button");
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x020306);
@@ -148,13 +149,16 @@ function animate(now) {
   renderer.render(scene, camera);
 }
 
-function beginExperience() {
+async function beginExperience() {
   if (started) return;
   started = true;
+  playButton.disabled = true;
   startTime = performance.now();
   audio.currentTime = 0;
-  // Browsers may restrict sound autoplay; keep the visual experience running regardless.
-  audio.play().catch((error) => console.warn("The Observer soundtrack autoplay was blocked by the browser.", error));
+  // Start the soundtrack from this user gesture and launch the render loop together.
+  try { await audio.play(); }
+  catch (error) { console.warn("The Observer soundtrack could not start.", error); }
+  playButton.classList.add("is-playing");
   raf = requestAnimationFrame(animate);
 }
 
@@ -177,5 +181,5 @@ audio.addEventListener("ended", async () => {
   restarting = false;
 });
 
-// Start the visual animation and attempt soundtrack autoplay immediately on page load.
-beginExperience();
+// Wait for the visitor to press the custom play control before starting audio and animation.
+playButton.addEventListener("click", beginExperience);
