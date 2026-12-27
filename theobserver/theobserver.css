@@ -36,38 +36,31 @@ body { -webkit-font-smoothing: antialiased; }
 .play-button.is-playing { opacity: 0; pointer-events: none; }
 .play-button:disabled { cursor: default; }
 
-.observer-eye,
-.observer-eye-reflection {
+.eye-stack {
   position: absolute;
+  z-index: 1;
   left: 50%;
+  top: 49%;
   width: min(17vw, 190px);
-  max-height: 23vh;
-  object-fit: contain;
   pointer-events: none;
   user-select: none;
-  opacity: 0;
-  transition: opacity 1.1s ease;
+  visibility: hidden;
 }
-.observer-eye {
-  z-index: 1;
-  top: 49%;
-  transform: translate(-50%, -50%);
-  filter: drop-shadow(0 0 9px rgba(220, 232, 255, .2));
-}
+.observer-world.experience-started .eye-stack { visibility: visible; }
+.eye-stack img { display: block; width: 100%; height: auto; }
+.observer-eye { position: relative; z-index: 1; transform: translate(-50%, -50%); filter: drop-shadow(0 0 9px rgba(220,232,255,.2)); }
 .observer-eye-reflection {
+  position: absolute;
+  left: 0;
+  top: 100%;
   z-index: 1;
-  top: calc(49% + min(5.5vw, 61px));
-  transform: translate(-50%, 0) scaleY(-1);
+  transform: scaleY(-1);
   transform-origin: center top;
-  opacity: 0;
-  filter: blur(1.2px);
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.32), transparent 78%);
-  mask-image: linear-gradient(to bottom, rgba(0,0,0,.32), transparent 78%);
+  opacity: .24;
+  filter: blur(1.4px);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.42), rgba(0,0,0,.12) 48%, transparent 100%);
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,.42), rgba(0,0,0,.12) 48%, transparent 100%);
 }
-.observer-world.experience-started .observer-eye,
-.observer-world.experience-started .observer-eye-reflection { opacity: 1; }
 @media (max-width: 700px) {
-  .observer-eye, .observer-eye-reflection { width: min(29vw, 150px); }
-  .observer-eye { top: 49%; }
-  .observer-eye-reflection { top: calc(49% + 8.5vw); }
+  .eye-stack { width: min(29vw, 150px); }
 }

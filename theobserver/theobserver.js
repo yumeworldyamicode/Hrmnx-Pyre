@@ -122,7 +122,7 @@ function animate(now) {
   camera.position.z += pullbackDistance * pullback;
   camera.lookAt(lookTarget);
   eyeArtwork.style.transform = `translate(-50%, -50%) scale(${1 - pullback * 0.48})`;
-  eyeReflection.style.transform = `translate(-50%, 0) scaleY(-1) scale(${1 - pullback * 0.48})`;
+  eyeReflection.style.transform = `scaleY(-1) scale(${1 - pullback * 0.48})`;
 
   ripples.forEach((ring) => {
     const phase = ((elapsed * 0.12 + ring.userData.phase) % 1);
@@ -158,7 +158,7 @@ audio.addEventListener("ended", async () => {
   camera.position.copy(startCamera);
   camera.lookAt(lookTarget);
   eyeArtwork.style.transform = "translate(-50%, -50%) scale(1)";
-  eyeReflection.style.transform = "translate(-50%, 0) scaleY(-1) scale(1)";
+  eyeReflection.style.transform = "scaleY(-1) scale(1)";
   ripples.forEach((ring, i) => { ring.scale.setScalar(0.75); ring.material.opacity = 0.15; });
   audio.currentTime = 0;
   try { await audio.play(); } catch (error) { console.warn("The Observer soundtrack could not restart.", error); }
@@ -168,6 +168,25 @@ audio.addEventListener("ended", async () => {
   raf = requestAnimationFrame(animate);
   restarting = false;
 });
+
+// Deterministic frame hook used by the local vertical-video exporter.
+window.__observerRenderAt = (seconds) => {
+  started = true;
+  const elapsed = Math.max(0, Number(seconds) || 0);
+  camera.position.copy(startCamera);
+  const pullback = Math.min(elapsed / 25, 1);
+  camera.position.z += pullbackDistance * pullback;
+  camera.lookAt(lookTarget);
+  const scale = 1 - pullback * 0.48;
+  eyeArtwork.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  eyeReflection.style.transform = `scaleY(-1) scale(${scale})`;
+  ripples.forEach((ring) => {
+    const phase = ((elapsed * 0.12 + ring.userData.phase) % 1);
+    ring.scale.setScalar(0.75 + phase * 3.8);
+    ring.material.opacity = (1 - phase) * 0.15;
+  });
+  renderer.render(scene, camera);
+};
 
 // Wait for the visitor to press the custom play control before starting audio and animation.
 playButton.addEventListener("click", beginExperience);
