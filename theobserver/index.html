@@ -18,7 +18,10 @@
   <main class="observer-world">
     <canvas id="observer-canvas" aria-label="A glass prism containing the Eye of Providence above rippling water"></canvas>
     <div class="blackout" id="blackout" aria-hidden="true"></div>
-    <audio id="observer-song" src="../assets/audio/pyre-theme.mp3" preload="auto" loop="false"></audio>
+    <audio id="observer-song" src="../assets/audio/pyre-theme.mp3" preload="auto"></audio>
+    <button class="play-button" id="play-button" type="button" aria-label="Play The Observer">
+      <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M22 13.5c0-2.1 2.3-3.4 4.1-2.3l27 17.1a4.4 4.4 0 0 1 0 7.4l-27 17.1c-1.8 1.1-4.1-.2-4.1-2.3V13.5Z" fill="currentColor"/></svg>
+    </button>
   </main>
   <script type="module" src="./theobserver.js"></script>
 </body>
